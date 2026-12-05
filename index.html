@@ -1,0 +1,316 @@
+﻿<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<title>tango-mirror</title>
+<style>
+    * { box-sizing: border-box; }
+    html, body {
+        margin: 0;
+        height: 100dvh;
+        overflow: hidden;
+        overscroll-behavior: none;
+        background: #0f1115;
+        color: #e6e8ec;
+        font-family: system-ui, -apple-system, sans-serif;
+        -webkit-tap-highlight-color: transparent;
+    }
+    body { display: flex; flex-direction: column; }
+
+    /* â”€â”€ top bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    #topbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        padding-top: max(8px, env(safe-area-inset-top));
+        flex: none;
+    }
+    #device-select, #quality-select {
+        min-width: 0;
+        height: 40px;
+        padding: 0 10px;
+        border-radius: 10px;
+        border: 1px solid #2a2f3a;
+        background: #171b22;
+        color: inherit;
+        font-size: 15px;
+        appearance: none;
+    }
+    #device-select { flex: 1; }
+    #quality-select { flex: none; }
+    .iconbtn {
+        flex: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        border: 1px solid #2a2f3a;
+        background: #171b22;
+        color: #e6e8ec;
+        font-size: 17px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        touch-action: manipulation;
+    }
+    .iconbtn:active { background: #232a36; }
+    a.iconbtn { text-decoration: none; color: #aab2c0; }
+    a.iconbtn:hover { color: #e6e8ec; }
+
+    /* â”€â”€ status badge overlays the stage â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    #stage-wrap {
+        touch-action: none;
+        flex: 1;
+        min-height: 0;
+        position: relative;
+        display: flex;
+    }
+    #status-badge {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 5;
+        max-width: 80%;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(15, 17, 21, .72);
+        backdrop-filter: blur(6px);
+        font-size: 12px;
+        line-height: 1.4;
+        color: #aab2c0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        pointer-events: none;
+    }
+    #status-badge.p2p { color: #7ee2a8; }
+    #status-badge.error { color: #ff8f8f; pointer-events: auto; white-space: normal; }
+
+    /* â”€â”€ stage â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    #stage {
+        touch-action: none;
+        flex: 1;
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+        background: #000;
+    }
+    #stage:empty::before {
+        content: attr(data-empty-hint);
+        color: #4a5160;
+        font-size: 14px;
+    }
+    .screen {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: 100%;
+        touch-action: none;
+        object-fit: contain;
+        position: relative;
+        z-index: 1;
+    }
+    /* P2P video sits visible underneath the canvas so Chrome keeps its
+       render pipeline warm; switching just removes the canvas on top */
+    .screen-video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        z-index: 0;
+        touch-action: none;
+    }
+
+    /* â”€â”€ shell panel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    /* narrow/portrait: docked at the bottom. wide/landscape: docked to the
+       right, where a portrait device screen leaves the space unused */
+    body.with-shell #stage { margin-bottom: 55%; }
+    #shell-panel {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 55%;
+        z-index: 6;
+        display: flex;
+        flex-direction: column;
+        background: #0f1115;
+        border-top: 1px solid #2a2f3a;
+        box-shadow: 0 -8px 24px rgba(0, 0, 0, .5);
+    }
+    @media (min-aspect-ratio: 1/1) and (min-width: 640px) {
+        /* clean vertical split: the shell takes the right column full height,
+           and everything belonging to the screen â€” including the nav and
+           keyboard bars â€” stays centred within the left column */
+        body.with-shell #stage { margin-bottom: 0; }
+        body.with-shell #topbar,
+        body.with-shell #stage-wrap,
+        body.with-shell #kbdbar,
+        body.with-shell #navbar { margin-right: 50%; }
+        #shell-panel {
+            position: fixed;
+            left: auto;
+            top: 0;
+            bottom: 0;
+            right: 0;
+            width: 50%;
+            height: auto;
+            border-top: none;
+            border-left: 1px solid #2a2f3a;
+            box-shadow: -8px 0 24px rgba(0, 0, 0, .5);
+        }
+    }
+    #shell-panel[hidden] { display: none; }
+    #shell-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 8px 6px 12px;
+        border-bottom: 1px solid #2a2f3a;
+        font-size: 13px;
+        color: #aab2c0;
+    }
+    #shell-title { flex: 1; }
+    #shell-head .iconbtn { width: 32px; height: 32px; font-size: 14px; }
+    #terminal { flex: 1; min-height: 0; padding: 4px 0 4px 8px; }
+
+    /* â”€â”€ keyboard input bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    #kbdbar {
+        display: flex;
+        gap: 8px;
+        padding: 8px 12px;
+        flex: none;
+        background: #12151b;
+        border-top: 1px solid #2a2f3a;
+    }
+    #kbdbar[hidden] { display: none; }
+    #kbd-input {
+        flex: 1;
+        min-width: 0;
+        height: 40px;
+        padding: 0 12px;
+        border-radius: 10px;
+        border: 1px solid #2a2f3a;
+        background: #171b22;
+        color: inherit;
+        font-size: 16px; /* â‰Ą16px prevents iOS auto-zoom on focus */
+    }
+    #kbd-send {
+        flex: none;
+        height: 40px;
+        padding: 0 16px;
+        border-radius: 10px;
+        border: none;
+        background: #2f6fed;
+        color: #fff;
+        font-size: 15px;
+        touch-action: manipulation;
+    }
+
+    /* â”€â”€ bottom Android-style nav â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    #navbar {
+        display: flex;
+        flex: none;
+        background: #12151b;
+        border-top: 1px solid #2a2f3a;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+    #navbar button {
+        flex: 1;
+        height: 52px;
+        border: none;
+        background: none;
+        color: #aab2c0;
+        font-size: 19px;
+        touch-action: manipulation;
+    }
+    #navbar button:active { color: #fff; background: #1b202a; }
+    #navbar button.accent { color: #7ea6f5; }
+</style>
+<style id="__rotation_patch">
+/* emu-view: portrait fallback rotation. Sizes derive from viewport minus the
+   top/bottom chrome so the rotated stage fills #stage-wrap exactly (no clip).
+   Chrome = max(8px,safeTop)+48 (topbar) + 52 (navbar) + safeBottom. */
+@media (max-aspect-ratio: 1/1) {
+  :root { --emu-chrome: calc(max(8px, env(safe-area-inset-top)) + env(safe-area-inset-bottom) + 100px); }
+  #stage-wrap { overflow: hidden !important; }
+  #stage {
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    width: calc(100vh  - var(--emu-chrome)) !important;
+    width: calc(100dvh - var(--emu-chrome)) !important;
+    height: 100vw !important;
+    transform: translate(-50%, -50%) rotate(90deg) !important;
+    transform-origin: center center !important;
+    flex: none !important;
+  }
+}
+</style>
+
+</head>
+<body>
+<header id="topbar">
+    <select id="device-select"></select>
+    <select id="quality-select" title="ç”»č´¨">
+        <option value="auto">č‡ŞĺŠ¨</option>
+        <option value="low">ćµç•…</option>
+        <option value="medium">ĺąłčˇˇ</option>
+        <option value="high">é«ć¸…</option>
+    </select>
+    <button id="btn-mute" class="iconbtn" title="ĺŁ°éźł">đź”‡</button>
+    <button id="refresh" class="iconbtn" title="ĺ·ć–°č®ľĺ¤‡ĺ—čˇ¨">âźł</button>
+    <button id="btn-fullscreen" class="iconbtn" title="ĺ…¨ĺ±Ź">â›¶</button>
+    <button id="btn-settings" class="iconbtn" title="ĺŽç«Żĺś°ĺť€">âš™</button>
+    <a id="btn-github" class="iconbtn" href="https://github.com/tiann/tango-mirror"
+       target="_blank" rel="noopener noreferrer" title="GitHub">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+    </a>
+</header>
+<div id="stage-wrap">
+    <div id="stage"></div>
+    <span id="status-badge" hidden></span>
+    <section id="shell-panel" hidden>
+        <div id="shell-head">
+            <span id="shell-title">shell</span>
+            <button id="shell-close" class="iconbtn">âś•</button>
+        </div>
+        <div id="terminal"></div>
+    </section>
+</div>
+<div id="kbdbar" hidden>
+    <input id="kbd-input" placeholder="čľ“ĺ…Ąć–‡ĺ­—ďĽŚĺ›žč˝¦ĺŹ‘é€ĺ°č®ľĺ¤‡" autocomplete="off" autocapitalize="off">
+    <button id="kbd-send">ĺŹ‘é€</button>
+</div>
+<nav id="navbar">
+    <button id="btn-power" title="ç”µćş">âŹ»</button>
+    <button id="btn-back" title="čż”ĺ›ž">â—</button>
+    <button id="btn-home" title="ä¸»éˇµ">â—Ż</button>
+    <button id="btn-recents" title="ćś€čż‘ä»»ĺŠˇ">â–˘</button>
+    <button id="btn-kbd" class="accent" title="é”®ç›">âŚ¨</button>
+    <button id="btn-shell" class="accent" title="Shell" hidden>&gt;_</button>
+</nav>
+<script type="module" src="./app.js?v=20261205b"></script>
+<script>
+/* Enter landscape orientation on fullscreen so a portrait phone shows
+   landscape content upright; viewport rotation keeps touch coords correct
+   (no CSS transform involved). Silently no-ops if unsupported. */
+document.addEventListener('fullscreenchange', function () {
+  try {
+    if (document.fullscreenElement) {
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').catch(function () {});
+      }
+    } else {
+      if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+    }
+  } catch (e) {}
+});
+</script>
+</body>
+</html>

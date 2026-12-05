@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh">
 <head>
 <meta charset="utf-8">
@@ -19,7 +19,7 @@
     }
     body { display: flex; flex-direction: column; }
 
-    /* â”€â”€ top bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    /* ── top bar ───────────────────────────────── */
     #topbar {
         display: flex;
         align-items: center;
@@ -59,7 +59,7 @@
     a.iconbtn { text-decoration: none; color: #aab2c0; }
     a.iconbtn:hover { color: #e6e8ec; }
 
-    /* â”€â”€ status badge overlays the stage â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    /* ── status badge overlays the stage ───────── */
     #stage-wrap {
         touch-action: none;
         flex: 1;
@@ -88,7 +88,7 @@
     #status-badge.p2p { color: #7ee2a8; }
     #status-badge.error { color: #ff8f8f; pointer-events: auto; white-space: normal; }
 
-    /* â”€â”€ stage â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    /* ── stage ─────────────────────────────────── */
     #stage {
         touch-action: none;
         flex: 1;
@@ -126,7 +126,7 @@
         touch-action: none;
     }
 
-    /* â”€â”€ shell panel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    /* ── shell panel ───────────────────────────── */
     /* narrow/portrait: docked at the bottom. wide/landscape: docked to the
        right, where a portrait device screen leaves the space unused */
     body.with-shell #stage { margin-bottom: 55%; }
@@ -145,8 +145,8 @@
     }
     @media (min-aspect-ratio: 1/1) and (min-width: 640px) {
         /* clean vertical split: the shell takes the right column full height,
-           and everything belonging to the screen â€” including the nav and
-           keyboard bars â€” stays centred within the left column */
+           and everything belonging to the screen — including the nav and
+           keyboard bars — stays centred within the left column */
         body.with-shell #stage { margin-bottom: 0; }
         body.with-shell #topbar,
         body.with-shell #stage-wrap,
@@ -179,7 +179,7 @@
     #shell-head .iconbtn { width: 32px; height: 32px; font-size: 14px; }
     #terminal { flex: 1; min-height: 0; padding: 4px 0 4px 8px; }
 
-    /* â”€â”€ keyboard input bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    /* ── keyboard input bar ────────────────────── */
     #kbdbar {
         display: flex;
         gap: 8px;
@@ -198,7 +198,7 @@
         border: 1px solid #2a2f3a;
         background: #171b22;
         color: inherit;
-        font-size: 16px; /* â‰Ą16px prevents iOS auto-zoom on focus */
+        font-size: 16px; /* ≥16px prevents iOS auto-zoom on focus */
     }
     #kbd-send {
         flex: none;
@@ -212,7 +212,7 @@
         touch-action: manipulation;
     }
 
-    /* â”€â”€ bottom Android-style nav â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    /* ── bottom Android-style nav ──────────────── */
     #navbar {
         display: flex;
         flex: none;
@@ -233,9 +233,7 @@
     #navbar button.accent { color: #7ea6f5; }
 </style>
 <style id="__rotation_patch">
-/* emu-view: portrait fallback rotation. Sizes derive from viewport minus the
-   top/bottom chrome so the rotated stage fills #stage-wrap exactly (no clip).
-   Chrome = max(8px,safeTop)+48 (topbar) + 52 (navbar) + safeBottom. */
+/* emu-view: portrait fallback rotation. */
 @media (max-aspect-ratio: 1/1) {
   :root { --emu-chrome: calc(max(8px, env(safe-area-inset-top)) + env(safe-area-inset-bottom) + 100px); }
   #stage-wrap { overflow: hidden !important; }
@@ -252,21 +250,20 @@
   }
 }
 </style>
-
 </head>
 <body>
 <header id="topbar">
     <select id="device-select"></select>
-    <select id="quality-select" title="ç”»č´¨">
-        <option value="auto">č‡ŞĺŠ¨</option>
-        <option value="low">ćµç•…</option>
-        <option value="medium">ĺąłčˇˇ</option>
-        <option value="high">é«ć¸…</option>
+    <select id="quality-select" title="画质">
+        <option value="auto">自动</option>
+        <option value="low">流畅</option>
+        <option value="medium">平衡</option>
+        <option value="high">高清</option>
     </select>
-    <button id="btn-mute" class="iconbtn" title="ĺŁ°éźł">đź”‡</button>
-    <button id="refresh" class="iconbtn" title="ĺ·ć–°č®ľĺ¤‡ĺ—čˇ¨">âźł</button>
-    <button id="btn-fullscreen" class="iconbtn" title="ĺ…¨ĺ±Ź">â›¶</button>
-    <button id="btn-settings" class="iconbtn" title="ĺŽç«Żĺś°ĺť€">âš™</button>
+    <button id="btn-mute" class="iconbtn" title="声音">🔇</button>
+    <button id="refresh" class="iconbtn" title="刷新设备列表">⟳</button>
+    <button id="btn-fullscreen" class="iconbtn" title="全屏">⛶</button>
+    <button id="btn-settings" class="iconbtn" title="后端地址">⚙</button>
     <a id="btn-github" class="iconbtn" href="https://github.com/tiann/tango-mirror"
        target="_blank" rel="noopener noreferrer" title="GitHub">
         <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
@@ -278,34 +275,29 @@
     <section id="shell-panel" hidden>
         <div id="shell-head">
             <span id="shell-title">shell</span>
-            <button id="shell-close" class="iconbtn">âś•</button>
+            <button id="shell-close" class="iconbtn">✕</button>
         </div>
         <div id="terminal"></div>
     </section>
 </div>
 <div id="kbdbar" hidden>
-    <input id="kbd-input" placeholder="čľ“ĺ…Ąć–‡ĺ­—ďĽŚĺ›žč˝¦ĺŹ‘é€ĺ°č®ľĺ¤‡" autocomplete="off" autocapitalize="off">
-    <button id="kbd-send">ĺŹ‘é€</button>
+    <input id="kbd-input" placeholder="输入文字，回车发送到设备" autocomplete="off" autocapitalize="off">
+    <button id="kbd-send">发送</button>
 </div>
 <nav id="navbar">
-    <button id="btn-power" title="ç”µćş">âŹ»</button>
-    <button id="btn-back" title="čż”ĺ›ž">â—</button>
-    <button id="btn-home" title="ä¸»éˇµ">â—Ż</button>
-    <button id="btn-recents" title="ćś€čż‘ä»»ĺŠˇ">â–˘</button>
-    <button id="btn-kbd" class="accent" title="é”®ç›">âŚ¨</button>
+    <button id="btn-power" title="电源">⏻</button>
+    <button id="btn-back" title="返回">◁</button>
+    <button id="btn-home" title="主页">◯</button>
+    <button id="btn-recents" title="最近任务">▢</button>
+    <button id="btn-kbd" class="accent" title="键盘">⌨</button>
     <button id="btn-shell" class="accent" title="Shell" hidden>&gt;_</button>
 </nav>
-<script type="module" src="./app.js?v=20261205b"></script>
+<script type="module" src="./app.js?v=20261205c"></script>
 <script>
-/* Enter landscape orientation on fullscreen so a portrait phone shows
-   landscape content upright; viewport rotation keeps touch coords correct
-   (no CSS transform involved). Silently no-ops if unsupported. */
 document.addEventListener('fullscreenchange', function () {
   try {
     if (document.fullscreenElement) {
-      if (screen.orientation && screen.orientation.lock) {
-        screen.orientation.lock('landscape').catch(function () {});
-      }
+      if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){});
     } else {
       if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
     }
